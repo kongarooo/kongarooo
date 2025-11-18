@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>الواحة - متجر الأطعمة</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+        <p>جاري تحميل المتجر...</p>
+    </div>
+
+    <!-- الهيدر -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="https://i.postimg.cc/sxWx4xPm/ff99e48a-6d68-4938-a4b9-5039cb1c5331.png" alt="لوجو متجر الواحة" class="logo" id="storeLogo">
+                    <div class="brand-info">
+                        <h1 class="store-name">الواحة</h1>
+                    </div>
+                </div>
+                
+                <!-- زر القائمة للموبايل -->
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="header-icons" id="headerIcons">
+                    <!-- خيارات الثيمات للزوار -->
+                    <div class="theme-options">
+                        <button class="theme-btn" data-theme="light" title="فاتح">
+                            <i class="fas fa-sun"></i>
+                        </button>
+                        <button class="theme-btn" data-theme="dark" title="غامق">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <button class="theme-btn" data-theme="blue" title="أزرق">
+                            <i class="fas fa-palette"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- زر المفضلة -->
+                    <button class="icon-btn" id="favoritesBtn" title="المفضلة">
+                        <i class="fas fa-heart"></i>
+                        <span class="favorites-count">0</span>
+                    </button>
+                    
+                    <button class="icon-btn" id="settingsBtn" title="الإعدادات">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button class="icon-btn" id="cartBtn" title="سلة التسوق">
+                        <i class="fas fa-shopping-basket"></i>
+                        <span class="cart-count">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القائمة الجانبية للموبايل -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="sidebar-header">
+            <h3>القائمة</h3>
+            <button class="close-sidebar" id="closeSidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="sidebar-content">
+            <button class="sidebar-item" onclick="openFavorites()">
+                <i class="fas fa-heart"></i>
+                المفضلة
+            </button>
+            <button class="sidebar-item" onclick="openCart()">
+                <i class="fas fa-shopping-basket"></i>
+                سلة التسوق
+            </button>
+            <button class="sidebar-item" onclick="openSettings()">
+                <i class="fas fa-cog"></i>
+                الإعدادات
+            </button>
+            <div class="theme-section">
+                <h4>اختر السمة:</h4>
+                <div class="theme-buttons">
+                    <button class="theme-btn-sidebar" data-theme="light">
+                        <i class="fas fa-sun"></i> فاتح
+                    </button>
+                    <button class="theme-btn-sidebar" data-theme="dark">
+                        <i class="fas fa-moon"></i> غامق
+                    </button>
+                    <button class="theme-btn-sidebar" data-theme="blue">
+                        <i class="fas fa-palette"></i> أزرق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+        <div class="container">
+            <!-- شريط البحث -->
+            <div class="search-section">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." class="search-input">
+                    <button class="search-clear" id="searchClear">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط التصنيفات -->
+            <div class="categories-bar">
+                <div class="categories-scroll" id="categoriesScroll">
+                    <!-- التصنيفات تضاف هنا -->
+                </div>
+            </div>
+
+            <!-- عرض المنتجات -->
+            <div class="products-grid" id="productsContainer">
+                <!-- المنتجات تضاف هنا -->
+            </div>
+        </div>
+    </main>
+
+    <!-- زر الواتساب العائم -->
+    <div class="whatsapp-float">
+        <a href="https://wa.me/201102605344" target="_blank" class="whatsapp-btn" title="اطلب عبر واتساب">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <!-- مودال تسجيل الدخول -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeLoginModal">&times;</span>
+            <div class="modal-icon">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="modal-title">تسجيل الدخول للمسؤول</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="adminPassword">
+                        <i class="fas fa-key"></i>
+                        كلمة المرور:
+                    </label>
+                    <input type="password" id="adminPassword" class="form-control" placeholder="أدخل كلمة المرور" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-icon">
+                    <i class="fas fa-sign-in-alt"></i>
+                    دخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال الإعدادات -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeSettingsModal">&times;</span>
+            <div class="modal-icon">
+                <i class="fas fa-sliders-h"></i>
+            </div>
+            <h2 class="modal-title">إدارة المتجر</h2>
+            
+            <!-- زر تسجيل الخروج -->
+            <div class="logout-section">
+                <button class="btn btn-danger btn-icon" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    تسجيل الخروج
+                </button>
+            </div>
+
+            <!-- قسم تغيير اللوجو -->
+            <div class="admin-section">
+                <h3 class="admin-section-title">
+                    <i class="fas fa-image"></i>
+                    إعدادات المتجر - تغيير اللوجو
+                </h3>
+                <div class="logo-change-section">
+                    <div class="current-logo">
+                        <h4>اللوجو الحالي:</h4>
+                        <img src="https://i.postimg.cc/sxWx4xPm/ff99e48a-6d68-4938-a4b9-5039cb1c5331.png" 
+                             alt="اللوجو الحالي" id="currentLogoPreview" style="width: 120px; height: 120px; border-radius: 10px;">
+                    </div>
+                    <div class="logo-form">
+                        <div class="form-group">
+                            <label for="logoUpload">
+                                <i class="fas fa-upload"></i>
+                                رفع لوجو جديد:
+                            </label>
+                            <input type="file" id="logoUpload" accept="image/*" class="form-control">
+                            <small style="color: var(--text-light); font-size: 0.8rem;">
+                                المسموح: JPG, PNG, GIF - الحد الأقصى: 2MB
+                            </small>
+                        </div>
+                        <div class="logo-actions">
+                            <button class="btn btn-primary btn-icon" onclick="uploadLogo()">
+                                <i class="fas fa-upload"></i>
+                                رفع اللوجو الجديد
+                            </button>
+                            <button class="btn btn-secondary btn-icon" onclick="resetToDefaultLogo()">
+                                <i class="fas fa-undo"></i>
+                                الرجوع لللوجو الافتراضي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-tabs">
+                <button class="tab-btn active" data-tab="products">
+                    <i class="fas fa-box"></i>
+                    إدارة المنتجات
+                </button>
+                <button class="tab-btn" data-tab="categories">
+                    <i class="fas fa-tags"></i>
+                    إدارة الأقسام
+                </button>
+                <button class="tab-btn" data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i>
+                    الإحصائيات
+                </button>
+            </div>
+
+            <!-- تبويب المنتجات -->
+            <div class="tab-content active" id="productsTab">
+                <form id="productForm">
+                    <input type="hidden" id="editingProductId" value="">
+                    <div class="form-header">
+                        <h3 id="productFormTitle">
+                            <i class="fas fa-plus"></i>
+                            إضافة منتج جديد
+                        </h3>
+                        <button type="button" class="btn btn-secondary btn-icon" id="cancelEditProduct" style="display: none;">
+                            <i class="fas fa-times"></i>
+                            إلغاء التعديل
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productName">
+                            <i class="fas fa-pencil-alt"></i>
+                            اسم المنتج:
+                        </label>
+                        <input type="text" id="productName" class="form-control" placeholder="أدخل اسم المنتج" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productPrice">
+                            <i class="fas fa-tag"></i>
+                            السعر (ج.م):
+                        </label>
+                        <input type="number" id="productPrice" class="form-control" placeholder="أدخل السعر" required step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="productStock">
+                            <i class="fas fa-boxes"></i>
+                            الكمية في المخزون:
+                        </label>
+                        <input type="number" id="productStock" class="form-control" value="0" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">
+                            <i class="fas fa-align-left"></i>
+                            الوصف:
+                        </label>
+                        <textarea id="productDescription" class="form-control" rows="3" placeholder="أدخل وصف المنتج"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="productCategory">
+                            <i class="fas fa-folder"></i>
+                            القسم:
+                        </label>
+                        <select id="productCategory" class="form-control" required>
+                            <option value="">اختر القسم</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImage">
+                            <i class="fas fa-image"></i>
+                            صورة المنتج:
+                        </label>
+                        <input type="file" id="productImage" class="form-control" accept="image/*">
+                        <div class="image-preview" id="productImagePreview"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-icon" id="productSubmitBtn">
+                        <i class="fas fa-plus"></i>
+                        إضافة منتج
+                    </button>
+                </form>
+
+                <!-- قائمة المنتجات للإدارة -->
+                <div class="admin-section">
+                    <h3 class="admin-section-title">
+                        <i class="fas fa-boxes"></i>
+                        المنتجات الحالية
+                    </h3>
+                    <div class="admin-items-list" id="adminProductsList">
+                        <!-- المنتجات تضاف هنا -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب الأقسام -->
+            <div class="tab-content" id="categoriesTab">
+                <form id="categoryForm">
+                    <input type="hidden" id="editingCategoryId" value="">
+                    <div class="form-header">
+                        <h3 id="categoryFormTitle">
+                            <i class="fas fa-plus"></i>
+                            إضافة قسم جديد
+                        </h3>
+                        <button type="button" class="btn btn-secondary btn-icon" id="cancelEditCategory" style="display: none;">
+                            <i class="fas fa-times"></i>
+                            إلغاء التعديل
+                        </button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoryName">
+                            <i class="fas fa-pencil-alt"></i>
+                            اسم القسم:
+                        </label>
+                        <input type="text" id="categoryName" class="form-control" placeholder="أدخل اسم القسم" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="categoryImage">
+                            <i class="fas fa-image"></i>
+                            صورة القسم (أيقونة):
+                        </label>
+                        <input type="file" id="categoryImage" class="form-control" accept="image/*">
+                        <div class="image-preview" id="categoryImagePreview"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-icon" id="categorySubmitBtn">
+                        <i class="fas fa-plus"></i>
+                        إضافة قسم
+                    </button>
+                </form>
+
+                <!-- قائمة الأقسام للإدارة -->
+                <div class="admin-section">
+                    <h3 class="admin-section-title">
+                        <i class="fas fa-tags"></i>
+                        الأقسام الحالية
+                    </h3>
+                    <div class="admin-items-list" id="adminCategoriesList">
+                        <!-- الأقسام تضاف هنا -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- تبويب الإحصائيات -->
+            <div class="tab-content" id="analyticsTab">
+                <div class="analytics-dashboard">
+                    <h3 class="admin-section-title">
+                        <i class="fas fa-chart-bar"></i>
+                        لوحة التحكم والإحصائيات
+                    </h3>
+                    
+                    <!-- بطاقات الإحصائيات -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-boxes"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalProducts">0</h3>
+                                <p>إجمالي المنتجات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon low-stock">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="lowStockProducts">0</h3>
+                                <p>منتجات منخفضة المخزون</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-basket"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalOrders">0</h3>
+                                <p>إجمالي الطلبات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalRevenue">0</h3>
+                                <p>إجمالي المبيعات (ج.م)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- المنتجات الأكثر مبيعاً -->
+                    <div class="admin-section">
+                        <h3 class="admin-section-title">
+                            <i class="fas fa-trophy"></i>
+                            المنتجات الأكثر مبيعاً
+                        </h3>
+                        <div class="best-sellers-list" id="bestSellersList">
+                            <!-- المنتجات الأكثر مبيعاً تضاف هنا -->
+                        </div>
+                    </div>
+
+                    <!-- تنبيهات المخزون -->
+                    <div class="admin-section">
+                        <h3 class="admin-section-title">
+                            <i class="fas fa-bell"></i>
+                            تنبيهات المخزون المنخفض
+                        </h3>
+                        <div class="low-stock-alerts" id="lowStockAlerts">
+                            <!-- التنبيهات تضاف هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال سلة التسوق -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeCartModal">&times;</span>
+            <div class="modal-icon">
+                <i class="fas fa-shopping-basket"></i>
+            </div>
+            <h2 class="modal-title">سلة التسوق</h2>
+            
+            <div class="cart-items" id="cartItems">
+                <!-- العناصر تضاف هنا -->
+            </div>
+            
+            <div class="cart-total">
+                <i class="fas fa-receipt"></i>
+                <strong>الإجمالي: <span id="cartTotal">0</span> ج.م</strong>
+            </div>
+            
+            <div class="cart-actions">
+                <button class="btn btn-danger btn-icon" onclick="clearCart()">
+                    <i class="fas fa-trash"></i>
+                    تفريغ السلة
+                </button>
+                <button class="btn btn-primary btn-icon" onclick="sendWhatsAppOrder()">
+                    <i class="fab fa-whatsapp"></i>
+                    إرسال الطلب عبر واتساب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال المفضلة -->
+    <div class="modal" id="favoritesModal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeFavoritesModal">&times;</span>
+            <div class="modal-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h2 class="modal-title">قائمة المفضلة</h2>
+            
+            <div class="favorites-items" id="favoritesItems">
+                <!-- المنتجات المفضلة تضاف هنا -->
+            </div>
+            
+            <div class="favorites-actions">
+                <button class="btn btn-danger btn-icon" onclick="clearFavorites()">
+                    <i class="fas fa-trash"></i>
+                    تفريغ المفضلة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <p>&copy; 2024 متجر الواحة. جميع الحقوق محفوظة</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
